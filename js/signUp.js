@@ -36,17 +36,23 @@ form.addEventListener("submit", async event => {
     try {
         const { user } = await createUserWithEmailAndPassword(auth, fields.get("email").trim(), password);
         accountCreated = true;
+        let confirmationSent = false;
         try {
             await updateProfile(user, { displayName: username });
-            await sendEmailVerification(user);
             saveAcademicLevel(user.uid, fields.get("academicLevel"));
+            try {
+                await sendEmailVerification(user);
+                confirmationSent = true;
+            } catch {
+                // Confirmation can be requested again in Account settings.
+            }
         } finally {
             await signOut(auth);
         }
-        location.replace("../index.html?check-email");
+        location.replace(confirmationSent ? "../index.html?signup=email-sent" : "../index.html?signup=complete");
     } catch (error) {
         if (accountCreated || error.code === "auth/email-already-in-use") {
-            status.textContent = "Sign in with this email to continue. If needed, you can resend your confirmation email from the sign-in page.";
+            status.textContent = "Sign in with this email to continue. You can request a confirmation email in Account settings.";
         } else if (error.code === "auth/weak-password") {
             status.textContent = "Choose a stronger password and try again.";
         } else {

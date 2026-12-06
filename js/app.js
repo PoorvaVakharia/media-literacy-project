@@ -1,25 +1,25 @@
 import { auth } from "./firebase-config.js";
 import {
     browserLocalPersistence,
-    sendEmailVerification,
     setPersistence,
-    signInWithEmailAndPassword,
-    signOut
+    signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
 
 const form = document.getElementById("loginForm");
-const resend = document.getElementById("resend");
 const status = document.getElementById("status");
 const buttons = form.querySelectorAll("button");
 const destination = "pages/chooseText.html";
 let busy = false;
 
-if (new URLSearchParams(location.search).has("check-email")) {
-    status.textContent = "Check your email to confirm your account, then sign in.";
+const signup = new URLSearchParams(location.search).get("signup");
+if (signup === "email-sent") {
+    status.textContent = "Account created. You can sign in now. Check your inbox to confirm your email.";
+} else if (signup === "complete") {
+    status.textContent = "Account created. You can sign in now.";
 }
 
 await auth.authStateReady();
-if (auth.currentUser?.emailVerified) {
+if (auth.currentUser) {
     location.replace(destination);
 } else {
     buttons.forEach(button => button.disabled = false);
@@ -30,31 +30,16 @@ form.addEventListener("submit", async event => {
     if (busy) return;
 
     busy = true;
-    const sendConfirmation = event.submitter === resend;
     const fields = new FormData(form);
     buttons.forEach(button => button.disabled = true);
-    status.textContent = sendConfirmation ? "Sending confirmation email…" : "Signing in…";
+    status.textContent = "Signing in…";
 
     try {
         await setPersistence(auth, browserLocalPersistence);
-        const { user } = await signInWithEmailAndPassword(
+        await signInWithEmailAndPassword(
             auth, fields.get("email").trim(), fields.get("password")
         );
-        if (user.emailVerified) {
-            location.replace(destination);
-            return;
-        }
-        resend.hidden = false;
-        try {
-            if (sendConfirmation) await sendEmailVerification(user);
-            status.textContent = sendConfirmation
-                ? "Confirmation email sent. Open the link, then sign in."
-                : "Confirm your email before signing in. You can resend the confirmation email below.";
-        } catch {
-            status.textContent = "The confirmation email could not be sent. Please try again later.";
-        } finally {
-            await signOut(auth);
-        }
+        location.replace(destination);
     } catch (error) {
         status.textContent = ["auth/invalid-credential", "auth/invalid-login-credentials", "auth/user-not-found", "auth/wrong-password"].includes(error.code)
             ? "Invalid email or password."

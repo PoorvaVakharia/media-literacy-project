@@ -145,7 +145,7 @@ if (!validRoomId(roomId)) {
         currentUser = null;
         updateSendState();
         messages.replaceChildren();
-        if (!user?.emailVerified) {
+        if (!user) {
             location.replace("../index.html");
             return;
         }
