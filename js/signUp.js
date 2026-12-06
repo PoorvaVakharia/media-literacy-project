@@ -2,7 +2,6 @@ import { auth } from "./firebase-config.js";
 import { saveAcademicLevel } from "./user-settings.js";
 import {
     createUserWithEmailAndPassword,
-    sendEmailVerification,
     signOut,
     updateProfile
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
@@ -31,33 +30,52 @@ form.addEventListener("submit", async event => {
 
     submit.disabled = true;
     status.textContent = "Creating your account…";
-    let accountCreated = false;
-
+    let user;
     try {
-        const { user } = await createUserWithEmailAndPassword(auth, fields.get("email").trim(), password);
-        accountCreated = true;
-        let confirmationSent = false;
-        try {
-            await updateProfile(user, { displayName: username });
-            saveAcademicLevel(user.uid, fields.get("academicLevel"));
-            try {
-                await sendEmailVerification(user);
-                confirmationSent = true;
-            } catch {
-                // Confirmation can be requested again in Account settings.
-            }
-        } finally {
-            await signOut(auth);
-        }
-        location.replace(confirmationSent ? "../index.html?signup=email-sent" : "../index.html?signup=complete");
+        ({ user } = await createUserWithEmailAndPassword(auth, fields.get("email").trim(), password));
     } catch (error) {
-        if (accountCreated || error.code === "auth/email-already-in-use") {
-            status.textContent = "Sign in with this email to continue. You can request a confirmation email in Account settings.";
-        } else if (error.code === "auth/weak-password") {
-            status.textContent = "Choose a stronger password and try again.";
-        } else {
-            status.textContent = "Unable to create your account. Please try again.";
-        }
+        const messages = {
+            "auth/email-already-in-use": "An account already exists with this email. Use the Sign in link below.",
+            "auth/weak-password": "Choose a stronger password and try again.",
+            "auth/network-request-failed": "Unable to reach the sign-up service. Check your connection and try again.",
+            "auth/operation-not-allowed": "Email and password sign-up is unavailable.",
+            "auth/too-many-requests": "There have been too many sign-up attempts. Please try again later."
+        };
+        status.textContent = messages[error.code] ?? "Unable to create your account. Please try again.";
         submit.disabled = false;
+        return;
     }
+
+    let settingsSaved = true;
+    try {
+        saveAcademicLevel(user.uid, fields.get("academicLevel"));
+    } catch {
+        settingsSaved = false;
+    }
+    try {
+        await updateProfile(user, { displayName: username });
+    } catch {
+        settingsSaved = false;
+    }
+
+    await finishSignUp(settingsSaved);
 });
+
+async function finishSignUp(settingsSaved) {
+    try {
+        await signOut(auth);
+    } catch {
+        status.textContent = "Your account was created, but we couldn't end the setup session. Try continuing to sign in again.";
+        const continueButton = document.getElementById("continueToSignIn");
+        continueButton.hidden = false;
+        continueButton.onclick = async () => {
+            continueButton.disabled = true;
+            await finishSignUp(settingsSaved);
+            continueButton.disabled = false;
+        };
+        return;
+    }
+
+    const result = settingsSaved ? "complete" : "incomplete-profile";
+    location.replace("../index.html?signup=" + result);
+}

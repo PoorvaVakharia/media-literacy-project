@@ -12,8 +12,8 @@ const destination = "pages/chooseText.html";
 let busy = false;
 
 const signup = new URLSearchParams(location.search).get("signup");
-if (signup === "email-sent") {
-    status.textContent = "Account created. You can sign in now. Check your inbox to confirm your email.";
+if (signup === "incomplete-profile") {
+    status.textContent = "Account created. You can sign in now. Some profile details could not be saved.";
 } else if (signup === "complete") {
     status.textContent = "Account created. You can sign in now.";
 }
