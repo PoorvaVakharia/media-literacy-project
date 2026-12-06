@@ -1,0 +1,101 @@
+body.flow {
+    --ink: #232340;
+    --accent: #56378b;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    height: auto;
+    padding: 24px 16px;
+    color: var(--ink);
+    background: #f4f0fa;
+}
+
+.flow main {
+    box-sizing: border-box;
+    width: min(100%, 32rem);
+    padding: clamp(20px, 6vw, 40px);
+    background: white;
+    border: 1px solid #ddd4ea;
+    border-radius: 18px;
+    box-shadow: 0 12px 36px #30204d14;
+}
+
+.flow main.reading {
+    width: min(100%, 52rem);
+}
+
+.flow h1 {
+    margin: 0 0 16px;
+    line-height: 1.15;
+}
+
+.flow .brand {
+    margin: 0 0 12px;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.flow form, .flow nav {
+    display: grid;
+    gap: 14px;
+}
+
+.flow label {
+    display: grid;
+    gap: 5px;
+    font-weight: 600;
+}
+
+.flow input, .flow select {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #a49ab4;
+    border-radius: 6px;
+    color: inherit;
+    background: white;
+    font: inherit;
+}
+
+.flow button, .flow .action {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.flow button:hover, .flow .action:hover {
+    background: #412569;
+}
+
+.flow button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.flow a {
+    color: var(--accent);
+}
+
+.flow :focus-visible {
+    outline: 3px solid #8264b8;
+    outline-offset: 3px;
+}
+
+.flow [hidden] {
+    display: none;
+}
+
+.flow iframe {
+    width: 100%;
+    height: clamp(260px, 55vh, 680px);
+    border: 1px solid #ddd4ea;
+    box-sizing: border-box;
+}

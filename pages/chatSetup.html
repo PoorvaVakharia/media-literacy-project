@@ -3,19 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Choose a reading | KNovels</title>
+    <title>Discuss a reading | KNovels</title>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/flow.css">
 </head>
-<body>
-    <main>
+<body class="flow">
+    <main class="reading">
+        <p class="brand">KNovels</p>
         <h1>Discuss a reading</h1>
-        <p>Choose a PDF. Anyone choosing the exact same file joins the same discussion room.</p>
-        <p>Your PDF stays on your device. Different exports or editions may create different rooms.</p>
-        <label for="pdfInput">Reading PDF (up to 25 MB)</label>
-        <input type="file" id="pdfInput" accept="application/pdf,.pdf">
+        <p>Choose the same PDF as your peers to join their discussion. Your PDF stays on your device.</p>
+        <label>Reading PDF (up to 25 MB)
+            <input type="file" id="pdfInput" accept="application/pdf,.pdf">
+        </label>
         <p id="status" role="status">Choose a PDF to find its discussion room.</p>
-        <iframe id="pdfPreview" title="Preview of your selected reading" style="width:100%;height:400px" hidden></iframe>
-        <p><a id="joinChat" hidden>Join this reading’s discussion</a></p>
+        <iframe id="pdfPreview" title="Preview of your selected reading" hidden></iframe>
+        <p><a class="action" id="joinChat" hidden>Join this reading’s discussion</a></p>
         <p><a href="chooseText.html">Back to discussion options</a></p>
     </main>
     <script type="module" src="../js/chatSetup.js"></script>

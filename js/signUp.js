@@ -1,47 +1,57 @@
 import { auth } from "./firebase-config.js";
-
+import { saveAcademicLevel } from "./user-settings.js";
 import {
     createUserWithEmailAndPassword,
+    sendEmailVerification,
+    signOut,
     updateProfile
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
 
-const signUpForm = document.getElementById("signUpForm");
+const form = document.getElementById("signUpForm");
+const status = document.getElementById("status");
+const submit = form.querySelector("button");
+submit.disabled = false;
 
-signUpForm.addEventListener("submit", async function(event) {
+form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (submit.disabled) return;
 
-    const username = document.getElementById("su_name").value.trim();
-    const email = document.getElementById("su_email").value.trim();
-    const password = document.getElementById("su_pwd").value;
-    const confirmPassword = document.getElementById("su_pwd_check").value;
+    const fields = new FormData(form);
+    const username = fields.get("username").trim();
+    const password = fields.get("password");
 
     if (!username) {
-        alert("Please enter your name.");
+        status.textContent = "Enter a username.";
+        return;
+    }
+    if (password !== fields.get("confirmPassword")) {
+        status.textContent = "The passwords must match.";
         return;
     }
 
-    if (password !== confirmPassword) {
-        alert("Your passwords don't match!");
-        return;
-    }
+    submit.disabled = true;
+    status.textContent = "Creating your account…";
+    let accountCreated = false;
 
     try {
-        const result = await createUserWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-        await updateProfile(result.user, {
-            displayName: username
-        });
-
-        alert("Account created successfully!");
-
-        window.location.replace("authentication.html");
-
+        const { user } = await createUserWithEmailAndPassword(auth, fields.get("email").trim(), password);
+        accountCreated = true;
+        try {
+            await updateProfile(user, { displayName: username });
+            await sendEmailVerification(user);
+            saveAcademicLevel(user.uid, fields.get("academicLevel"));
+        } finally {
+            await signOut(auth);
+        }
+        location.replace("../index.html?check-email");
     } catch (error) {
-        alert("Signup failed: " + error.message);
-        console.error(error);
+        if (accountCreated || error.code === "auth/email-already-in-use") {
+            status.textContent = "Sign in with this email to continue. If needed, you can resend your confirmation email from the sign-in page.";
+        } else if (error.code === "auth/weak-password") {
+            status.textContent = "Choose a stronger password and try again.";
+        } else {
+            status.textContent = "Unable to create your account. Please try again.";
+        }
+        submit.disabled = false;
     }
 });
