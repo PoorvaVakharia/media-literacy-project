@@ -99,3 +99,12 @@ body.flow {
     border: 1px solid #ddd4ea;
     box-sizing: border-box;
 }
+
+.flow summary {
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.flow details form {
+    margin-top: 14px;
+}

@@ -7,10 +7,12 @@ A class prototype for discussing academic readings with peers. The frontend uses
 From this folder:
 
 ```sh
-python3 -m http.server 8000
+python3 preview.py 8000
 ```
 
-Open http://localhost:8000. New readers choose their academic level during sign-up, confirm their email, then sign in. Existing readers with unconfirmed emails can request a confirmation email from the sign-in form. Sign-in persists across browser restarts until the reader signs out from Account settings, where they can update their academic level. The academic level is saved for that account in the current browser.
+Open http://localhost:8000. The preview refreshes the browser when app files change. New readers choose their academic level during sign-up, then sign in. Email confirmation is optional and can be requested again in Account settings. Sign-in persists across browser restarts until the reader signs out from Account settings, where they can update their academic level. The academic level is saved for that account in the current browser.
+
+Use **Forgot your password?** on the sign-in screen to request a reset link from Firebase.
 
 After signing in, choose a specific reading or open discussion.
 
@@ -26,7 +28,7 @@ After signing in, choose a specific reading or open discussion.
 
 ## Firebase rules
 
-`firestore.rules` is the version-controlled rules source. Deploy it in Firebase Console → Firestore Database → Rules. It requires authentication, validates message fields and timestamps, and permits clients to update only presence records owned by their Firebase UID. The frontend checks email verification before allowing access to its discussion screens. Message editing and deletion are denied.
+`firestore.rules` is the version-controlled rules source. Deploy it in Firebase Console → Firestore Database → Rules. It requires authentication, validates message fields and timestamps, and permits clients to update only presence records owned by their Firebase UID. Message editing and deletion are denied.
 
 This prototype allows any authenticated account to read a valid room if it knows its ID. Reader aliases are pseudonyms, not guaranteed anonymity: Firebase stores account IDs with messages. The app does not enforce student-only or teacher-exclusion permissions, provide end-to-end encryption, or moderate chat. PDF contents remain local; message contents are stored in Firebase.
 
