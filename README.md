@@ -7,10 +7,12 @@ A class prototype for discussing academic readings with peers. The frontend uses
 From this folder:
 
 ```sh
-python3 -m http.server 8000
+python3 preview.py 8000
 ```
 
-Open http://localhost:8000. New readers choose their academic level during sign-up, then sign in. Email confirmation is optional and can be requested again in Account settings. Sign-in persists across browser restarts until the reader signs out from Account settings, where they can update their academic level. The academic level is saved for that account in the current browser.
+Open http://localhost:8000. The preview refreshes the browser when app files change. New readers choose their academic level during sign-up, then sign in. Email confirmation is optional and can be requested again in Account settings. Sign-in persists across browser restarts until the reader signs out from Account settings, where they can update their academic level. The academic level is saved for that account in the current browser.
+
+Use **Forgot your password?** on the sign-in screen to request a reset link from Firebase.
 
 After signing in, choose a specific reading or open discussion.
 

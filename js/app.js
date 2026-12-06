@@ -1,6 +1,7 @@
 import { auth } from "./firebase-config.js";
 import {
     browserLocalPersistence,
+    sendPasswordResetEmail,
     setPersistence,
     signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
@@ -47,5 +48,34 @@ form.addEventListener("submit", async event => {
     } finally {
         busy = false;
         buttons.forEach(button => button.disabled = false);
+    }
+});
+
+const resetForm = document.getElementById("resetForm");
+const resetEmail = resetForm.elements.email;
+const resetButton = resetForm.querySelector("button");
+const resetStatus = document.getElementById("resetStatus");
+const resetSuccess = "If an account exists for that email, you'll receive a link to reset your password.";
+resetButton.disabled = false;
+
+resetForm.parentElement.addEventListener("toggle", () => {
+    if (!resetEmail.value) resetEmail.value = form.elements.email.value;
+});
+
+resetForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (resetButton.disabled) return;
+
+    resetButton.disabled = true;
+    resetStatus.textContent = "Sending reset email…";
+    try {
+        await sendPasswordResetEmail(auth, resetEmail.value.trim());
+        resetStatus.textContent = resetSuccess;
+    } catch (error) {
+        resetStatus.textContent = error.code === "auth/user-not-found"
+            ? resetSuccess
+            : "Unable to send a reset email right now. Please try again.";
+    } finally {
+        resetButton.disabled = false;
     }
 });
