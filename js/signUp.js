@@ -1,11 +1,11 @@
-import { auth, db } from "./firebase-config.js";
+import { auth } from "./firebase-config.js";
+import { saveAcademicLevel } from "./user-settings.js";
 import {
     createUserWithEmailAndPassword,
     sendEmailVerification,
     signOut,
     updateProfile
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
-import { doc, setDoc } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
 
 const form = document.getElementById("signUpForm");
 const status = document.getElementById("status");
@@ -38,10 +38,8 @@ form.addEventListener("submit", async event => {
         accountCreated = true;
         try {
             await updateProfile(user, { displayName: username });
-            await setDoc(doc(db, "userSettings", user.uid), {
-                academicLevel: fields.get("academicLevel")
-            });
             await sendEmailVerification(user);
+            saveAcademicLevel(user.uid, fields.get("academicLevel"));
         } finally {
             await signOut(auth);
         }

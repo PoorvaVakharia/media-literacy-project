@@ -2,25 +2,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function verifiedAccount() {
-      return signedIn() && request.auth.token.email_verified == true;
-    }
-    match /userSettings/{uid} {
-      allow read: if verifiedAccount() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid && validSettings();
-      allow update: if verifiedAccount() && request.auth.uid == uid && validSettings();
-
-      function validSettings() {
-        return request.resource.data.keys().hasOnly(['academicLevel'])
-          && request.resource.data.academicLevel in ['highSchool', 'college', 'other'];
-      }
-    }
     function validRoom(roomId) {
       return roomId == 'general' || roomId.matches('pdf-[a-f0-9]{64}');
     }
     match /chatrooms/{roomId}/messages/{messageId} {
-      allow read: if verifiedAccount() && validRoom(roomId);
-      allow create: if verifiedAccount() && validRoom(roomId)
+      allow read: if signedIn() && validRoom(roomId);
+      allow create: if signedIn() && validRoom(roomId)
         && request.resource.data.keys().hasAll(['senderId', 'senderName', 'text', 'createdAt'])
         && request.resource.data.keys().hasOnly(['senderId', 'senderName', 'text', 'createdAt'])
         && request.resource.data.senderId == request.auth.uid
@@ -34,9 +21,9 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     match /chatrooms/{roomId}/presence/{sessionId} {
-      allow read: if verifiedAccount() && validRoom(roomId);
-      allow create: if verifiedAccount() && validRoom(roomId) && validPresence();
-      allow update: if verifiedAccount() && validRoom(roomId)
+      allow read: if signedIn() && validRoom(roomId);
+      allow create: if signedIn() && validRoom(roomId) && validPresence();
+      allow update: if signedIn() && validRoom(roomId)
         && resource.data.uid == request.auth.uid && validPresence();
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
       function validPresence() {
