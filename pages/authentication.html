@@ -3,24 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KNovels</title>
+    <title>Account settings | KNovels</title>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/flow.css">
 </head>
-
-<body>
-    <section id="dashboardView" class="hidden">
-    <h1>Welcome back, <span id="userGreeting"></span>!</h1>
-    <center><button id="logoutBtn">Not you? Log out</button></center>    
-    <br>
-    <br>
-  </section>
-    <h3>Let's check in: are you in high school, college, or some other academic institution?</h3>
-    <button id="hsBtn">High School</button><br>
-    <button id="collegeBtn">College</button><br>
-    <button id="otherBtn">Other</button><br>
-
-    <p>** KNovels does not keep or share this data with anyone!</p>
-    
-<script type="module" src="../js/authentication.js"></script>
+<body class="flow">
+    <main>
+        <p class="brand">KNovels</p>
+        <h1>Account settings</h1>
+        <p id="userGreeting"></p>
+        <form id="settingsForm" hidden>
+            <label>Academic level
+                <select name="academicLevel" required>
+                    <option value="">Choose your academic level</option>
+                    <option value="highSchool">High school</option>
+                    <option value="college">College</option>
+                    <option value="other">Other academic institution</option>
+                </select>
+            </label>
+            <button type="submit">Save settings</button>
+        </form>
+        <p id="status" role="status"></p>
+        <button id="logoutBtn" type="button" hidden>Sign out</button>
+        <p><a href="chooseText.html">Back to discussion options</a></p>
+    </main>
+    <script type="module" src="../js/authentication.js"></script>
 </body>
 </html>

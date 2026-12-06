@@ -1,3 +1,4 @@
+import "./require-account.js";
 import { pdfRoomId } from "./room-utils.js";
 
 const input = document.getElementById("pdfInput");
@@ -38,6 +39,7 @@ input.addEventListener("change", async () => {
         join.hidden = false;
         status.textContent = "Ready. Readers who choose this exact PDF will join the same room.";
     } catch (error) {
+        if (version !== selection) return;
         status.textContent = error.message || "Unable to prepare this PDF. Please try again.";
     }
 });

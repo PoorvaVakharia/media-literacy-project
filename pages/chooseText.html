@@ -3,15 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KNovels</title>
+    <title>Discussion options | KNovels</title>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/flow.css">
 </head>
-<body>
-    <h3>What would you like to do today?</h3>
-    <button id="specificTextBtn">I have a specific text I'd like to discuss!</button><br>
-    <button id="anythingBtn">I'm fine with discussing anything!</button><br>
-
-    <p>Your PDF stays on your device. Chat messages are stored in Firebase and are visible to signed-in readers who join the room. Use a nickname and avoid personal details.</p>
-
-    <script src="../js/chooseText.js"></script>
+<body class="flow">
+    <main>
+        <p class="brand">KNovels</p>
+        <h1>What would you like to do today?</h1>
+        <nav aria-label="Discussion options">
+            <a class="action" href="chatSetup.html">Discuss a reading</a>
+            <a class="action" href="chat.html?room=general">Join an open discussion</a>
+        </nav>
+        <p>Chat messages are stored in Firebase and visible to readers in the room. Avoid sharing personal details.</p>
+        <p><a href="authentication.html">Account settings</a></p>
+    </main>
+    <script type="module" src="../js/require-account.js"></script>
 </body>
+</html>

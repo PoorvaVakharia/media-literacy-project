@@ -1,48 +1,55 @@
-import { auth } from "./firebase-config.js";
+import "./require-account.js";
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
 
-import {
-    onAuthStateChanged,
-    signOut
-} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+const form = document.getElementById("settingsForm");
+const status = document.getElementById("status");
+const logout = document.getElementById("logoutBtn");
+const academicLevel = form.elements.academicLevel;
+const save = form.querySelector("button");
 
-const highSchoolButton = document.getElementById("hsBtn");
-const collegeButton = document.getElementById("collegeBtn");
-const otherButton = document.getElementById("otherBtn");
-const logOutButton = document.getElementById("logoutBtn");
+onAuthStateChanged(auth, async user => {
+    if (!user?.emailVerified) return;
 
-onAuthStateChanged(auth, (user) => {
-    if (!user) {
-        window.location.replace("../index.html");
-        return;
+    logout.hidden = false;
+    document.getElementById("userGreeting").textContent = user.displayName || user.email;
+    status.textContent = "Loading settings…";
+
+    try {
+        const snapshot = await getDoc(doc(db, "userSettings", user.uid));
+        academicLevel.value = snapshot.data()?.academicLevel ?? "";
+        form.hidden = false;
+        status.textContent = "";
+    } catch {
+        status.textContent = "Unable to load your settings. Refresh to try again.";
     }
-
-    document.getElementById("userGreeting").textContent =
-        user.displayName || user.email;
 });
 
-function textSelection(level) {
-    sessionStorage.setItem("knovels_academia", level);
-    window.location.href = "chooseText.html";
-}
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const user = auth.currentUser;
+    if (!user?.emailVerified || save.disabled) return;
 
-highSchoolButton.addEventListener("click", () => {
-    textSelection("highSchool");
+    save.disabled = true;
+    academicLevel.disabled = true;
+    try {
+        await setDoc(doc(db, "userSettings", user.uid), { academicLevel: academicLevel.value });
+        status.textContent = "Settings saved.";
+    } catch {
+        status.textContent = "Unable to save your settings. Please try again.";
+    } finally {
+        save.disabled = false;
+        academicLevel.disabled = false;
+    }
 });
 
-collegeButton.addEventListener("click", () => {
-    textSelection("college");
-});
-
-otherButton.addEventListener("click", () => {
-    textSelection("other");
-});
-
-logOutButton.addEventListener("click", async () => {
-    await signOut(auth);
-
-    sessionStorage.removeItem("knovels_academia");
-
-    alert("Successfully logged out.");
-
-    window.location.replace("../index.html");
+logout.addEventListener("click", async () => {
+    logout.disabled = true;
+    try {
+        await signOut(auth);
+    } catch {
+        status.textContent = "Unable to sign out. Please try again.";
+        logout.disabled = false;
+    }
 });
