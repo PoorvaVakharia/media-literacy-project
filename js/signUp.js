@@ -1,4 +1,5 @@
 import { auth } from "./firebase-config.js";
+import { rememberUsername } from "./username-sign-in.js";
 import { saveAcademicLevel } from "./user-settings.js";
 import {
     createUserWithEmailAndPassword,
@@ -54,6 +55,7 @@ form.addEventListener("submit", async event => {
     }
     try {
         await updateProfile(user, { displayName: username });
+        if (!rememberUsername(username, user.email)) settingsSaved = false;
     } catch {
         settingsSaved = false;
     }
