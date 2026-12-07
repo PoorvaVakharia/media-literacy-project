@@ -13,8 +13,9 @@
         <h1>Sign in</h1>
         <p>Find someone new, learn something new.</p>
         <form id="loginForm">
-            <label>Email
-                <input type="email" name="email" autocomplete="username" required>
+            <label>
+                <span id="signInIdentifierLabel">Username</span>
+                <input type="text" name="identifier" autocomplete="username" maxlength="80" required>
             </label>
             <label>Password
                 <input type="password" name="password" autocomplete="current-password" required>
@@ -22,10 +23,11 @@
             <button type="submit" disabled>Sign in</button>
         </form>
         <p id="status" role="status"></p>
+        <button id="switchSignIn" class="text-button" type="button" hidden>Use account email instead</button>
         <details>
             <summary>Forgot your password?</summary>
             <form id="resetForm">
-                <label>Account email
+                <label>Email for password reset
                     <input type="email" name="email" autocomplete="username" required>
                 </label>
                 <button type="submit" disabled>Send reset email</button>

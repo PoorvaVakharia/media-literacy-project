@@ -1,4 +1,5 @@
 import { auth } from "./firebase-config.js";
+import { accountEmailForUsername, rememberUsername } from "./username-sign-in.js";
 import {
     browserLocalPersistence,
     sendPasswordResetEmail,
@@ -8,7 +9,10 @@ import {
 
 const form = document.getElementById("loginForm");
 const status = document.getElementById("status");
-const buttons = form.querySelectorAll("button");
+const submit = form.querySelector("button");
+const identifier = form.elements.identifier;
+const identifierLabel = document.getElementById("signInIdentifierLabel");
+const switchSignIn = document.getElementById("switchSignIn");
 const destination = "pages/chooseText.html";
 let busy = false;
 
@@ -23,8 +27,21 @@ await auth.authStateReady();
 if (auth.currentUser) {
     location.replace(destination);
 } else {
-    buttons.forEach(button => button.disabled = false);
+    submit.disabled = false;
+    switchSignIn.hidden = false;
 }
+
+switchSignIn.addEventListener("click", () => {
+    const useEmail = identifier.type !== "email";
+    identifier.type = useEmail ? "email" : "text";
+    identifier.value = "";
+    if (useEmail) identifier.removeAttribute("maxlength");
+    else identifier.maxLength = 80;
+    identifierLabel.textContent = useEmail ? "Account email" : "Username";
+    switchSignIn.textContent = useEmail ? "Use username instead" : "Use account email instead";
+    status.textContent = "";
+    identifier.focus();
+});
 
 form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -32,22 +49,37 @@ form.addEventListener("submit", async event => {
 
     busy = true;
     const fields = new FormData(form);
-    buttons.forEach(button => button.disabled = true);
+    const useEmail = identifier.type === "email";
+    submit.disabled = true;
+    switchSignIn.disabled = true;
     status.textContent = "Signing in…";
 
     try {
+        const value = fields.get("identifier").trim();
+        const email = useEmail ? value : accountEmailForUsername(value);
+        if (!email) {
+            status.textContent = "That username isn't available in this browser. Use your account email to sign in.";
+            return;
+        }
+
         await setPersistence(auth, browserLocalPersistence);
-        await signInWithEmailAndPassword(
-            auth, fields.get("email").trim(), fields.get("password")
-        );
+        const { user } = await signInWithEmailAndPassword(auth, email, fields.get("password"));
+        if (useEmail && user.displayName) {
+            try {
+                rememberUsername(user.displayName, user.email);
+            } catch {
+                // Email sign-in still works when browser storage is unavailable.
+            }
+        }
         location.replace(destination);
     } catch (error) {
         status.textContent = ["auth/invalid-credential", "auth/invalid-login-credentials", "auth/user-not-found", "auth/wrong-password"].includes(error.code)
-            ? "Invalid email or password."
+            ? "Those sign-in details didn’t match. Check them and try again."
             : "Unable to sign in. Please try again.";
     } finally {
         busy = false;
-        buttons.forEach(button => button.disabled = false);
+        submit.disabled = false;
+        switchSignIn.disabled = false;
     }
 });
 
@@ -59,7 +91,9 @@ const resetSuccess = "If an account exists for that email, you'll receive a link
 resetButton.disabled = false;
 
 resetForm.parentElement.addEventListener("toggle", () => {
-    if (!resetEmail.value) resetEmail.value = form.elements.email.value;
+    if (!resetEmail.value && identifier.type === "email") {
+        resetEmail.value = identifier.value;
+    }
 });
 
 resetForm.addEventListener("submit", async event => {

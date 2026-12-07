@@ -8,7 +8,10 @@ export function accountEmailForUsername(username) {
 
 export function rememberUsername(username, email) {
     const existingEmail = accountEmailForUsername(username);
-    if (existingEmail && existingEmail !== email) return false;
+    if (existingEmail !== null && existingEmail !== email) {
+        localStorage.setItem(usernameKey(username), "");
+        return false;
+    }
 
     localStorage.setItem(usernameKey(username), email);
     return true;

@@ -108,3 +108,16 @@ body.flow {
 .flow details form {
     margin-top: 14px;
 }
+
+.flow .text-button {
+    padding: 0;
+    background: none;
+    color: var(--accent);
+    text-align: left;
+    text-decoration: underline;
+}
+
+.flow .text-button:hover {
+    background: none;
+    color: #412569;
+}
