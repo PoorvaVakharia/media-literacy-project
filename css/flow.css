@@ -80,6 +80,10 @@ body.flow {
     cursor: wait;
 }
 
+#loginForm button:disabled {
+    cursor: default;
+}
+
 .flow a {
     color: var(--accent);
 }

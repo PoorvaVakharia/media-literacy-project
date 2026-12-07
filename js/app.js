@@ -1,11 +1,4 @@
-import { auth } from "./firebase-config.js";
 import { accountEmailForUsername, rememberUsername } from "./username-sign-in.js";
-import {
-    browserLocalPersistence,
-    sendPasswordResetEmail,
-    setPersistence,
-    signInWithEmailAndPassword
-} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
 
 const form = document.getElementById("loginForm");
 const status = document.getElementById("status");
@@ -23,12 +16,29 @@ if (signup === "incomplete-profile") {
     status.textContent = "Account created. You can sign in now.";
 }
 
-await auth.authStateReady();
-if (auth.currentUser) {
-    location.replace(destination);
+const initialStatus = status.textContent;
+const startupTimer = setTimeout(() => {
+    status.textContent = "Sign-in is taking longer than usual. Check your connection if this continues.";
+}, 5000);
+
+const firebase = await Promise.all([
+    import("./firebase-config.js"),
+    import("https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js")
+]).then(async ([{ auth }, actions]) => {
+    await auth.authStateReady();
+    return { auth, ...actions };
+}).catch(() => null).finally(() => clearTimeout(startupTimer));
+
+if (firebase) {
+    status.textContent = initialStatus;
+    if (firebase.auth.currentUser) {
+        location.replace(destination);
+    } else {
+        submit.disabled = false;
+        switchSignIn.hidden = false;
+    }
 } else {
-    submit.disabled = false;
-    switchSignIn.hidden = false;
+    status.textContent = "Sign-in couldn’t load. Check your connection and refresh the page.";
 }
 
 switchSignIn.addEventListener("click", () => {
@@ -45,13 +55,14 @@ switchSignIn.addEventListener("click", () => {
 
 form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (busy) return;
+    if (!firebase || busy) return;
 
     busy = true;
     const fields = new FormData(form);
     const useEmail = identifier.type === "email";
     submit.disabled = true;
     switchSignIn.disabled = true;
+    submit.textContent = "Signing in…";
     status.textContent = "Signing in…";
 
     try {
@@ -62,8 +73,10 @@ form.addEventListener("submit", async event => {
             return;
         }
 
-        await setPersistence(auth, browserLocalPersistence);
-        const { user } = await signInWithEmailAndPassword(auth, email, fields.get("password"));
+        await firebase.setPersistence(firebase.auth, firebase.browserLocalPersistence);
+        const { user } = await firebase.signInWithEmailAndPassword(
+            firebase.auth, email, fields.get("password")
+        );
         if (useEmail && user.displayName) {
             try {
                 rememberUsername(user.displayName, user.email);
@@ -78,6 +91,7 @@ form.addEventListener("submit", async event => {
             : "Unable to sign in. Please try again.";
     } finally {
         busy = false;
+        submit.textContent = "Sign in";
         submit.disabled = false;
         switchSignIn.disabled = false;
     }
@@ -88,7 +102,7 @@ const resetEmail = resetForm.elements.email;
 const resetButton = resetForm.querySelector("button");
 const resetStatus = document.getElementById("resetStatus");
 const resetSuccess = "If an account exists for that email, you'll receive a link to reset your password.";
-resetButton.disabled = false;
+resetButton.disabled = !firebase;
 
 resetForm.parentElement.addEventListener("toggle", () => {
     if (!resetEmail.value && identifier.type === "email") {
@@ -98,12 +112,12 @@ resetForm.parentElement.addEventListener("toggle", () => {
 
 resetForm.addEventListener("submit", async event => {
     event.preventDefault();
-    if (resetButton.disabled) return;
+    if (!firebase || resetButton.disabled) return;
 
     resetButton.disabled = true;
     resetStatus.textContent = "Sending reset email…";
     try {
-        await sendPasswordResetEmail(auth, resetEmail.value.trim());
+        await firebase.sendPasswordResetEmail(firebase.auth, resetEmail.value.trim());
         resetStatus.textContent = resetSuccess;
     } catch (error) {
         resetStatus.textContent = error.code === "auth/user-not-found"
