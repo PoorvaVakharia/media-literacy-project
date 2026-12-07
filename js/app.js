@@ -16,29 +16,22 @@ if (signup === "incomplete-profile") {
     status.textContent = "Account created. You can sign in now.";
 }
 
-const initialStatus = status.textContent;
-const startupTimer = setTimeout(() => {
-    status.textContent = "Sign-in is taking longer than usual. Check your connection if this continues.";
-}, 5000);
-
-const firebase = await Promise.all([
+const startupError = "Sign-in couldn’t load. Check your connection and refresh the page.";
+const firebaseReady = Promise.all([
     import("./firebase-config.js"),
     import("https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js")
 ]).then(async ([{ auth }, actions]) => {
     await auth.authStateReady();
+    if (auth.currentUser) location.replace(destination);
     return { auth, ...actions };
-}).catch(() => null).finally(() => clearTimeout(startupTimer));
+}).catch(() => null);
 
-if (firebase) {
-    status.textContent = initialStatus;
-    if (firebase.auth.currentUser) {
-        location.replace(destination);
-    } else {
-        submit.disabled = false;
-        switchSignIn.hidden = false;
-    }
-} else {
-    status.textContent = "Sign-in couldn’t load. Check your connection and refresh the page.";
+function waitForFirebase() {
+    let timer;
+    const timeout = new Promise(resolve => {
+        timer = setTimeout(() => resolve(null), 10000);
+    });
+    return Promise.race([firebaseReady, timeout]).finally(() => clearTimeout(timer));
 }
 
 switchSignIn.addEventListener("click", () => {
@@ -55,7 +48,7 @@ switchSignIn.addEventListener("click", () => {
 
 form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!firebase || busy) return;
+    if (busy) return;
 
     busy = true;
     const fields = new FormData(form);
@@ -65,11 +58,21 @@ form.addEventListener("submit", async event => {
     submit.textContent = "Signing in…";
     status.textContent = "Signing in…";
 
+    const startupTimer = setTimeout(() => {
+        status.textContent = "Still connecting to sign-in…";
+    }, 5000);
+
     try {
         const value = fields.get("identifier").trim();
         const email = useEmail ? value : accountEmailForUsername(value);
         if (!email) {
             status.textContent = "That username isn't available in this browser. Use your account email to sign in.";
+            return;
+        }
+
+        const firebase = await waitForFirebase();
+        if (!firebase) {
+            status.textContent = startupError;
             return;
         }
 
@@ -90,6 +93,7 @@ form.addEventListener("submit", async event => {
             ? "Those sign-in details didn’t match. Check them and try again."
             : "Unable to sign in. Please try again.";
     } finally {
+        clearTimeout(startupTimer);
         busy = false;
         submit.textContent = "Sign in";
         submit.disabled = false;
@@ -102,7 +106,6 @@ const resetEmail = resetForm.elements.email;
 const resetButton = resetForm.querySelector("button");
 const resetStatus = document.getElementById("resetStatus");
 const resetSuccess = "If an account exists for that email, you'll receive a link to reset your password.";
-resetButton.disabled = !firebase;
 
 resetForm.parentElement.addEventListener("toggle", () => {
     if (!resetEmail.value && identifier.type === "email") {
@@ -112,11 +115,16 @@ resetForm.parentElement.addEventListener("toggle", () => {
 
 resetForm.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!firebase || resetButton.disabled) return;
+    if (resetButton.disabled) return;
 
     resetButton.disabled = true;
     resetStatus.textContent = "Sending reset email…";
     try {
+        const firebase = await waitForFirebase();
+        if (!firebase) {
+            resetStatus.textContent = startupError;
+            return;
+        }
         await firebase.sendPasswordResetEmail(firebase.auth, resetEmail.value.trim());
         resetStatus.textContent = resetSuccess;
     } catch (error) {
@@ -127,3 +135,7 @@ resetForm.addEventListener("submit", async event => {
         resetButton.disabled = false;
     }
 });
+
+submit.disabled = false;
+switchSignIn.hidden = false;
+resetButton.disabled = false;
