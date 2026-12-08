@@ -22,8 +22,8 @@ const firebaseReady = Promise.all([
     import("https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js")
 ]).then(async ([{ auth }, actions]) => {
     await auth.authStateReady();
-    if (auth.currentUser && !signup) {
-    location.replace(destination);
+   // if (auth.currentUser && !signup) { TEST TEST TEST TEST TEST
+    //location.replace(destination);
 }
     return { auth, ...actions };
 }).catch(() => null);
