@@ -22,11 +22,12 @@ const firebaseReady = Promise.all([
     import("https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js")
 ]).then(async ([{ auth }, actions]) => {
     await auth.authStateReady();
-    if (auth.currentUser && !signup) {
-    location.replace(destination);
-}
+
     return { auth, ...actions };
-}).catch(() => null);
+}).catch(error => {
+    console.error("Firebase startup error:", error);
+    return null;
+});
 
 function waitForFirebase() {
     let timer;
